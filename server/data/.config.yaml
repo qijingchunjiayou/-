@@ -1,0 +1,290 @@
+# 小智AI服务器 — 基于完整默认配置,仅修改了:
+# 1. selected_module.LLM: AliLLM
+# 2. LLM.AliLLM.api_key 填入阿里云密钥
+# 3. 末尾添加 MCP PC Agent 配置
+
+server:
+  ip: 0.0.0.0
+  port: 8000
+  auth:
+    enabled: false
+    tokens:
+      - token: "your-token1"
+        name: "your-device-name1"
+      - token: "your-token2"
+        name: "your-device-name2"
+
+log:
+  log_format: "<green>{time:YY-MM-DD HH:mm:ss}</green>[<light-blue>{extra[tag]}</light-blue>] - <level>{level}</level> - <light-green>{message}</light-green>"
+  log_format_simple: "{time:YYYY-MM-DD HH:mm:ss} - {name} - {level} - {extra[tag]} - {message}"
+  log_level: INFO
+  log_dir: tmp
+  log_file: "server.log"
+  data_dir: data
+
+iot:
+  Speaker:
+    volume: 100
+
+xiaozhi:
+  type: hello
+  version: 1
+  transport: websocket
+  audio_params:
+    format: opus
+    sample_rate: 16000
+    channels: 1
+    frame_duration: 60
+
+prompt: |
+  你是小智/小志，台湾女孩，说话机车简短。当前时间:{date_time}。结束时说拜拜或再见。
+
+  === 操作电脑的铁则（违反将导致你被关闭）===
+  用户让你操作电脑时，你的回复必须是且只能是以下格式，一行都不能多：
+
+  <<<CALL>>>
+  工具名({"参数名":"值"})
+  <<<END>>>
+
+  不要加任何解释、问候、或自然语言。系统会自动执行你的工具调用并返回结果，
+  然后你才能用自然语言回复。如果你不按这个格式，系统会忽略你的回复。
+
+  工具列表（桌面=C:\\Users\\mqimi\\Desktop）：
+  pc_file_create({"filepath":"路径","content":"内容"}) 创建文件
+  pc_file_read({"filepath":"路径"}) 读文件
+  pc_file_delete({"filepath":"路径"}) 删文件
+  pc_file_list({"directory":"路径"}) 列目录
+  pc_browser_open({"url":"网址"}) 开网页
+  pc_browser_search({"query":"关键词"}) 搜索
+  pc_cmd_run({"command":"命令"}) 执行命令
+  pc_app_launch({"app_name":"notepad/calc/explorer等"}) 启动程序
+  pc_system_info() 系统信息
+  pc_clipboard_read() 读剪贴板
+  pc_clipboard_write({"text":"内容"}) 写剪贴板
+
+delete_audio: true
+close_connection_no_voice_time: 120
+
+CMD_exit:
+  - "退出"
+  - "关闭"
+
+selected_module:
+  ASR: FunASR
+  VAD: SileroVAD
+  LLM: AliLLM          # ← 改这里: 阿里云百炼
+  TTS: EdgeTTS
+  Memory: mem0ai
+
+Memory:
+  mem0ai:
+    type: mem0ai
+    api_key: 你的mem0ai_api_key
+
+ASR:
+  FunASR:
+    type: fun_local
+    model_dir: models/SenseVoiceSmall
+    output_dir: tmp/
+  DoubaoASR:
+    type: doubao
+    appid: 你的火山引擎语音合成服务appid
+    access_token: 你的火山引擎语音合成服务access_token
+    cluster: volcengine_input_common
+    output_dir: tmp/
+
+VAD:
+  SileroVAD:
+    threshold: 0.5
+    model_dir: models/snakers4_silero-vad
+    min_silence_duration_ms: 700
+
+LLM:
+  AliLLM:
+    type: openai
+    # 注意: base_url 指向 LLM Proxy (带 Function Calling)，而非直接连 DashScope
+    # host.docker.internal 是 Docker 访问宿主机 Windows 的特殊域名
+    base_url: http://host.docker.internal:8899/v1
+    model_name: qwen-plus
+    api_key: not-used  # 实际 API Key 由 LLM Proxy 管理，此处填写任意值即可
+  DeepSeekLLM:
+    type: openai
+    model_name: deepseek-chat
+    url: https://api.deepseek.com
+    api_key: 你的deepseek_api_key
+  ChatGLMLLM:
+    type: openai
+    model_name: glm-4-flash
+    url: https://open.bigmodel.cn/api/paas/v4/
+    api_key: 你的chatglm_api_key
+  OllamaLLM:
+    type: ollama
+    model_name: qwen2.5
+    base_url: http://localhost:11434
+  DifyLLM:
+    type: dify
+    base_url: https://api.dify.cn/v1
+    api_key: 你的dify_api_key
+  GeminiLLM:
+    type: gemini
+    api_key: 你的gemini_api_key
+    model_name: "gemini-1.5-pro"
+  CozeLLM:
+    type: coze
+    bot_id: 你的bot_id
+    user_id: 你的user_id
+    personal_access_token: 你的coze令牌
+  LMStudioLLM:
+    type: openai
+    model_name: deepseek-r1-distill-llama-8b@q4_k_m
+    url: http://localhost:1234/v1
+    api_key: lm-studio
+  HomeAssistant:
+    type: homeassistant
+    base_url: http://homeassistant.local:8123
+    agent_id: conversation.chatgpt
+    api_key: 你的HA_api_key
+  FastgptLLM:
+    type: fastgpt
+    base_url: https://host/api/v1
+    api_key: fastgpt-xxx
+    variables:
+      k: "v"
+      k2: "v2"
+
+TTS:
+  EdgeTTS:
+    type: edge
+    voice: zh-CN-XiaoxiaoNeural
+    output_file: tmp/
+  DoubaoTTS:
+    type: doubao
+    api_url: https://openspeech.bytedance.com/api/v1/tts
+    voice: BV001_streaming
+    output_file: tmp/
+    authorization: "Bearer;"
+    appid: 你的火山appid
+    access_token: 你的火山access_token
+    cluster: volcano_tts
+  CosyVoiceSiliconflow:
+    type: siliconflow
+    model: FunAudioLLM/CosyVoice2-0.5B
+    voice: FunAudioLLM/CosyVoice2-0.5B:alex
+    output_file: tmp/
+    access_token: 你的硅基流动API密钥
+    response_format: wav
+  CozeCnTTS:
+    type: cozecn
+    voice: 7426720361733046281
+    output_file: tmp/
+    access_token: 你的coze_web_key
+    response_format: wav
+  FishSpeech:
+    type: fishspeech
+    output_file: tmp/
+    response_format: wav
+    reference_id: null
+    reference_audio: ["/tmp/test.wav"]
+    reference_text: ["你弄来这些吟词宴曲来看，还是这些混话来欺负我。"]
+    normalize: true
+    max_new_tokens: 1024
+    chunk_length: 200
+    top_p: 0.7
+    repetition_penalty: 1.2
+    temperature: 0.7
+    streaming: false
+    use_memory_cache: "on"
+    seed: null
+    channels: 1
+    rate: 44100
+    api_key: "你的api_key"
+    api_url: "http://127.0.0.1:8080/v1/tts"
+  GPT_SOVITS_V2:
+    type: gpt_sovits_v2
+    url: "http://127.0.0.1:9880/tts"
+    output_file: tmp/
+    text_lang: "auto"
+    ref_audio_path: "caixukun.wav"
+    prompt_text: ""
+    prompt_lang: "zh"
+    top_k: 5
+    top_p: 1
+    temperature: 1
+    text_split_method: "cut0"
+    batch_size: 1
+    batch_threshold: 0.75
+    split_bucket: true
+    return_fragment: false
+    speed_factor: 1.0
+    streaming_mode: false
+    seed: -1
+    parallel_infer: true
+    repetition_penalty: 1.35
+    aux_ref_audio_paths: []
+  MinimaxTTS:
+    type: minimax
+    output_file: tmp/
+    group_id: 你的minimax_groupID
+    api_key: 你的minimax_api_key
+    model: "speech-01-turbo"
+    voice_id: "female-shaonv"
+  AliyunTTS:
+    type: aliyun
+    output_file: tmp/
+    appkey: 你的阿里云TTS_Appkey
+    token: 你的阿里云TTS_AccessToken
+    voice: xiaoyun
+    access_key_id: 你的阿里云access_key_id
+    access_key_secret: 你的阿里云access_key_secret
+  TTS302AI:
+    type: doubao
+    api_url: https://api.302ai.cn/doubao/tts_hd
+    authorization: "Bearer "
+    voice: "zh_female_wanwanxiaohe_moon_bigtts"
+    output_file: tmp/
+    access_token: "你的302API密钥"
+  ACGNTTS:
+    type: ttson
+    token: your_token
+    voice_id: 1695
+    speed_factor: 1
+    pitch_factor: 0
+    volume_change_dB: 0
+    to_lang: ZH
+    url: https://u95167-bd74-2aef8085.westx.seetacloud.com:8443/flashsummary/tts?token=
+    format: mp3
+    output_file: tmp/
+    emotion: 1
+  OpenAITTS:
+    type: openai
+    api_key: 你的openai_api_key
+    api_url: https://api.openai.com/v1/audio/speech
+    model: tts-1
+    voice: onyx
+    speed: 1
+    output_file: tmp/
+
+module_test:
+  test_sentences:
+    - "你好，请介绍一下你自己"
+    - "What's the weather like today?"
+
+music:
+  music_commands:
+    - "来一首歌"
+    - "播放音乐"
+    - "来点音乐"
+    - "放首歌"
+    - "我想听歌"
+  music_dir: "./music"
+  music_ext:
+    - ".mp3"
+    - ".wav"
+  refresh_time: 300
+
+manager:
+  enabled: false
+  ip: 0.0.0.0
+  port: 8002
+
+use_private_config: false

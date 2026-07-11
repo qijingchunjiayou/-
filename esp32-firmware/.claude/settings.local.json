@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find \"E:/ESP-IDF/Xiaozhi/LWJproject/0624/project-name_1\" -type f -o -type d 2>/dev/null | head -500)",
+      "Read(//e/ESP-IDF/Xiaozhi/LWJproject/0624/project-name_1/**)",
+      "Bash(ls -la \"E:/ESP-IDF/Xiaozhi/LWJproject/0624/project-name_1/\")",
+      "Bash(find \"E:/ESP-IDF/Xiaozhi/LWJproject/0624/project-name_1/main\" -type f 2>/dev/null)",
+      "Bash(find \"E:/ESP-IDF/Xiaozhi/LWJproject/0624/project-name_1\" -maxdepth 1 -type f -name \"sdkconfig*\" -o -name \"*.cfg\" -o -name \"CMakeLists.txt\" -o -name \"*.yml\" -o -name \"*.yaml\" -o -name \"*.json\" -o -name \"*.toml\" -o -name \"*.mk\" -o -name \"*.cmake\" -o -name \"Kconfig*\" -o -name \"*.py\" -o -name \"*.md\" 2>/dev/null)",
+      "Bash(mkdir -p \"e:\\\\ESP-IDF\\\\Xiaozhi\\\\XiaoZhi-PC-Project\\\\esp32-firmware\\\\main\\\\drivers\\\\sht30\" \"e:\\\\ESP-IDF\\\\Xiaozhi\\\\XiaoZhi-PC-Project\\\\esp32-firmware\\\\main\\\\drivers\\\\ir_nec\" \"e:\\\\ESP-IDF\\\\Xiaozhi\\\\XiaoZhi-PC-Project\\\\esp32-firmware\\\\main\\\\drivers\\\\tjc_screen\" \"e:\\\\ESP-IDF\\\\Xiaozhi\\\\XiaoZhi-PC-Project\\\\esp32-firmware\\\\main\\\\drivers\\\\lu6288\")",
+      "Bash(git checkout *)",
+      "Bash(python -c ' *)",
+      "Bash(rm \"e:/ESP-IDF/Xiaozhi/XiaoZhi-PC-Project/esp32-firmware/main/audio/codecs/no_audio_codec.cc.bak\")",
+      "Bash(netstat -ano)",
+      "Bash(findstr \":9999\")",
+      "WebSearch",
+      "WebFetch(domain:deepwiki.com)",
+      "WebFetch(domain:github.com)"
+    ],
+    "additionalDirectories": [
+      "e:\\ESP-IDF\\Xiaozhi\\XiaoZhi-PC-Project\\esp32-firmware\\main\\drivers",
+      "e:\\ESP-IDF\\Xiaozhi\\XiaoZhi-PC-Project\\esp32-firmware\\main\\audio\\codecs"
+    ]
+  }
+}

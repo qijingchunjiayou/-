@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 AI语音助手 · 数据管理后台</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: #f4f5f7; color: #2c3e50; display: flex; min-height: 100vh; }
+/* 侧边栏 */
+.sidebar { width: 236px; background: #1f2937; color: #cbd5e1;
+  display: flex; flex-direction: column; position: fixed; height: 100vh; overflow-y: auto; }
+.sidebar h1 { font-size: 15px; color: #fff; padding: 20px 18px; line-height: 1.5;
+  border-bottom: 1px solid #374151; }
+.sidebar h1 span { display: block; font-size: 11px; color: #9ca3af; margin-top: 4px; }
+.nav-group { padding: 12px 0; }
+.nav-title { font-size: 11px; color: #6b7280; padding: 6px 18px; letter-spacing: 1px; }
+.nav-item { padding: 10px 18px; font-size: 13px; cursor: pointer; display: flex;
+  justify-content: space-between; align-items: center; transition: .15s; }
+.nav-item:hover { background: #374151; color: #fff; }
+.nav-item.active { background: #3b82f6; color: #fff; }
+.nav-item .badge { background: #4b5563; color: #e5e7eb; font-size: 11px;
+  padding: 1px 7px; border-radius: 10px; }
+.nav-item.active .badge { background: rgba(255,255,255,.25); }
+/* 主内容区 */
+.main { margin-left: 236px; flex: 1; padding: 24px 30px; width: calc(100% - 236px); }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.topbar h2 { font-size: 20px; }
+.topbar .desc { font-size: 12px; color: #6b7280; margin-top: 4px; }
+.search { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px;
+  font-size: 13px; width: 240px; outline: none; }
+.search:focus { border-color: #3b82f6; }
+/* 统计卡片 */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px; margin-bottom: 24px; }
+.card { background: #fff; border-radius: 10px; padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.card .num { font-size: 28px; font-weight: 600; color: #1f2937; }
+.card .label { font-size: 13px; color: #6b7280; margin-top: 6px; }
+.card .num.green { color: #10b981; } .card .num.blue { color: #3b82f6; }
+.card .num.orange { color: #f59e0b; } .card .num.purple { color: #8b5cf6; }
+/* 数据表格 */
+.table-wrap { background: #fff; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: #f9fafb; color: #374151; text-align: left; padding: 12px 14px;
+  font-weight: 600; white-space: nowrap; border-bottom: 2px solid #e5e7eb; }
+td { padding: 11px 14px; border-bottom: 1px solid #f0f1f3; white-space: nowrap;
+  color: #4b5563; }
+tr:hover td { background: #f9fafb; }
+td.mono { font-family: "Consolas", monospace; font-size: 12px; color: #6b7280; }
+/* 状态标签 */
+.tag { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 500; }
+.tag.on { background: #d1fae5; color: #065f46; }
+.tag.off { background: #f3f4f6; color: #6b7280; }
+.tag.warn { background: #fef3c7; color: #92400e; }
+.tag.err { background: #fee2e2; color: #991b1b; }
+.tag.info { background: #dbeafe; color: #1e40af; }
+.tag.role-user { background: #e0e7ff; color: #3730a3; }
+.tag.role-ai { background: #d1fae5; color: #065f46; }
+.tag.role-sys { background: #f3f4f6; color: #6b7280; }
+.tag.role-tool { background: #fef3c7; color: #92400e; }
+.empty { padding: 40px; text-align: center; color: #9ca3af; font-size: 14px; }
+.footer-note { margin-top: 16px; font-size: 12px; color: #9ca3af; text-align: center; }
+.mode-tip { background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+  padding: 8px 14px; border-radius: 6px; font-size: 12px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<nav class="sidebar">
+  <h1>ESP32 AI语音助手<span>数据管理后台 · Admin</span></h1>
+  <div class="nav-group" id="navMenu"></div>
+</nav>
+<main class="main">
+  <div class="mode-tip" id="modeTip">当前为演示模式，展示内置示例数据。接入真实后端请修改 app.js 中的 API_BASE。</div>
+  <div class="topbar">
+    <div>
+      <h2 id="pageTitle">数据总览</h2>
+      <div class="desc" id="pageDesc"></div>
+    </div>
+    <input class="search" id="searchBox" placeholder="搜索当前表..." oninput="onSearch(this.value)">
+  </div>
+  <div id="content"></div>
+  <div class="footer-note">ESP32 AI 语音助手设备管理与对话记录系统 · 数据库可视化后台</div>
+</main>
+<script src="mock-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

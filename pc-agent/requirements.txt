@@ -1,0 +1,10 @@
+# 小智AI PC MCP Agent 依赖
+# 安装: pip install -r requirements.txt
+
+# MCP SDK (FastMCP — pc_mcp_server.py 使用)
+mcp>=1.8.1
+pydantic>=2.11.4
+
+# WebSocket 桥接 (mcp_pipe.py 使用)
+websockets>=11.0.3
+python-dotenv>=1.0.0
